@@ -85,14 +85,17 @@
 
 :scope[data-theme^="plugin:portal:"] {
   --portal-margin: clamp(4px, 1.7vmin, 18px);
-  --portal-bezel: clamp(4px, 1.45vmin, 14px);
   --portal-rim-width: clamp(2px, 0.5vmin, 5px);
-  --portal-curve: clamp(14px, 5.2vmin, 54px) / clamp(22px, 10.4vmin, 90px);
-  --portal-inner-curve: clamp(6px, 1.8vmin, 17px);
-  --portal-grid: color-mix(in srgb, var(--text) 5%, transparent);
+  --portal-radius-x: clamp(14px, 5.2vmin, 54px);
+  --portal-radius-y: clamp(22px, 10.4vmin, 90px);
+  --portal-pane-curve: clamp(10px, 2.5vmin, 24px);
+  --portal-inset-x: clamp(12px, 4.5vmin, 42px);
+  --portal-inset-y: clamp(12px, 3.6vmin, 32px);
+  --portal-grid: color-mix(in srgb, var(--text) 3%, transparent);
   --portal-blue-wash: color-mix(in srgb, var(--portal-blue) 12%, transparent);
   --portal-orange-wash: color-mix(in srgb, var(--portal-orange) 10%, transparent);
   --portal-seam: color-mix(in srgb, var(--portal-blue) 30%, var(--line));
+  --portal-divider: color-mix(in srgb, var(--portal-seam) 55%, transparent);
   --portal-panel-light: linear-gradient(110deg, var(--portal-blue-wash), transparent 60%, var(--portal-orange-wash));
 }
 
@@ -103,52 +106,83 @@
     #080d15;
 }
 
-:scope[data-theme^="plugin:portal:"] #app { padding: var(--portal-margin); }
+:scope[data-theme^="plugin:portal:"] #app {
+  --portal-curve: var(--portal-radius-x) / var(--portal-radius-y);
+  --portal-inner-curve: max(0px, calc(var(--portal-radius-x) - var(--portal-rim-width))) /
+    max(0px, calc(var(--portal-radius-y) - var(--portal-rim-width)));
+  padding: var(--portal-margin);
+}
 
 :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) {
-  --portal-margin: clamp(4px, 0.9vmin, 9px);
-  --portal-curve: clamp(22px, 10.5vmin, 96px) / clamp(32px, 13vmin, 116px);
+  /* The straight parts of the visible rim coincide with the native resize edges. */
+  --portal-margin: 0px;
+  --portal-rim-width: clamp(4px, 0.65vmin, 6px);
+  --portal-radius-x: clamp(22px, 10.5vmin, 96px);
+  --portal-radius-y: clamp(32px, 13vmin, 116px);
 }
 
+/* The caption and app share one background inside the rim. */
 :scope[data-theme^="plugin:portal:"] .app-frame {
   position: relative;
-  padding: var(--portal-bezel);
+  overflow: clip;
   border: var(--portal-rim-width) solid transparent;
   border-radius: var(--portal-curve) !important;
-  background: linear-gradient(115deg, #152944, #0c131d 30% 66%, #351a11) padding-box, var(--portal-edge) border-box;
-  box-shadow: -5px 0 24px #218fff5c, 5px 0 24px #ff7a0057, inset 0 0 6px #000b;
-}
-
-:scope[data-theme^="plugin:portal:"] .app-frame[data-window-frame="transparent"] {
-  overflow: clip;
-  background: linear-gradient(110deg, #17334d, #0c151f 27% 68%, #432315) padding-box, var(--portal-edge) border-box;
-  box-shadow: -3px 0 14px #218fff4d, 3px 0 14px #ff7a0045, inset 0 0 6px #000b;
+  background:
+    radial-gradient(ellipse at 2% 2%, var(--portal-blue-wash), transparent 56%) padding-box,
+    radial-gradient(ellipse at 100% 100%, var(--portal-orange-wash), transparent 60%) padding-box,
+    linear-gradient(var(--portal-grid) 1px, transparent 1px) center / 48px 48px padding-box,
+    linear-gradient(90deg, var(--portal-grid) 1px, transparent 1px) center / 48px 48px padding-box,
+    linear-gradient(165deg, var(--bg-0), var(--bg-2) 32% 65%, var(--bg-1)) padding-box,
+    var(--portal-edge) border-box;
+  box-shadow: -3px 0 14px #218fff4d, 3px 0 14px #ff7a0045;
 }
 
 :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) > :is(.backdrop, .viewer) {
-  clip-path: inset(var(--portal-margin) round var(--portal-curve));
+  clip-path: inset(var(--portal-rim-width) round var(--portal-inner-curve));
 }
 
-/* The light on the rim is decorative. The app itself stays still and can keep its regular hit areas. */
 :scope[data-theme^="plugin:portal:"] .app-frame::after {
   content: '';
   position: absolute;
-  inset: calc(-1 * var(--portal-rim-width));
+  inset: 0;
   pointer-events: none;
-  border-radius: inherit !important;
-  box-shadow: inset 0 0 0 1px #ffffff65, -2px 0 10px #52aaff66, 2px 0 10px #ff9a4266;
+  border-radius: var(--portal-inner-curve) !important;
+  box-shadow: inset 3px 0 10px #52aaff48, inset -3px 0 10px #ff9a4248;
 }
 
+/* Keep controls and scrollbars inside the widest part of the curve. */
 :scope[data-theme^="plugin:portal:"] .app-frame > .app {
-  border-radius: var(--portal-inner-curve) !important;
-  box-shadow: 0 0 0 1px #a5b9d050;
+  margin: var(--portal-inset-y) var(--portal-inset-x);
+  border-radius: var(--portal-pane-curve) !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .popup-frame.app-frame > .popup-content {
+  margin: 2px var(--portal-inset-x) var(--portal-inset-y);
+  border-radius: var(--portal-pane-curve) !important;
+  overflow: clip;
+}
+
+:scope[data-theme^="plugin:portal:"] .popup-frame.app-frame > .popup-content > .backdrop.windowed {
+  padding: 0;
+}
+
+:scope[data-theme^="plugin:portal:"] .popup-frame.app-frame > .popup-content > .backdrop.windowed > .modal,
+:scope[data-theme^="plugin:portal:"] .popup-frame.app-frame > .popup-content > .creator:not(.docked) {
+  border: 0;
+  background: color-mix(in srgb, var(--bg-1) 74%, transparent);
+  box-shadow: none;
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.window-caption, .update-bar) + .app {
+  margin-block-start: 2px;
 }
 
 :scope[data-theme^="plugin:portal:"] .window-caption {
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding-inline: clamp(12px, 4.5vmin, 40px);
+  gap: 3px;
+  min-height: 34px;
+  margin-block-start: 4px;
+  padding-inline: max(var(--portal-inset-x), calc(var(--portal-radius-x) * 0.72));
   background: transparent;
 }
 
@@ -158,8 +192,7 @@
   height: 26px;
   border-radius: 50% !important;
   background: transparent;
-  color: var(--portal-button-light);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portal-button-light) 19%, transparent);
+  color: color-mix(in srgb, var(--text) 82%, var(--portal-button-light));
   outline-offset: -2px;
 }
 
@@ -178,22 +211,20 @@
 }
 
 :scope[data-theme^="plugin:portal:"] .app-frame > .update-bar {
-  border-radius: var(--portal-inner-curve) var(--portal-inner-curve) 0 0 !important;
+  margin-inline: var(--portal-inset-x);
+  background-color: color-mix(in srgb, var(--bg-1) 68%, transparent);
+  border-radius: var(--portal-pane-curve) !important;
+  border-bottom-color: var(--portal-divider);
+  box-shadow: none;
 }
 
-:scope[data-theme^="plugin:portal:"] .update-bar + .app {
-  border-start-start-radius: 0 !important;
-  border-start-end-radius: 0 !important;
+/* Keep the frame background visible around and through the app panes. */
+:scope[data-theme^="plugin:portal:"] .app-frame :is(.home[data-background], .chat) {
+  background-color: transparent;
 }
 
-/* Low-contrast chamber panels sit behind any background selected by the user. */
-:scope[data-theme^="plugin:portal:"] :is(.home[data-background], .chat) {
-  background-image:
-    radial-gradient(ellipse at 12% 0%, var(--portal-blue-wash), transparent 62%),
-    radial-gradient(ellipse at 100% 100%, var(--portal-orange-wash), transparent 52%),
-    linear-gradient(var(--portal-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--portal-grid) 1px, transparent 1px);
-  background-size: auto, auto, 48px 48px, 48px 48px;
+:scope[data-theme^="plugin:portal:"] .app-frame :is(.home-over > .home[data-background], .nav.drawer .sidebar, .panel-drawer .panel) {
+  background-color: var(--bg-1);
 }
 
 :scope[data-theme^="plugin:portal:"] .home[data-background]::before {
@@ -212,22 +243,98 @@
 }
 
 :scope[data-theme^="plugin:portal:"] .app-frame .rail {
-  background: linear-gradient(180deg, var(--portal-blue-wash), transparent 48%, var(--portal-orange-wash)), var(--rail);
-  box-shadow: inset -1px 0 var(--portal-seam);
+  background: linear-gradient(180deg, var(--portal-blue-wash), transparent 48%, var(--portal-orange-wash)),
+    color-mix(in srgb, var(--rail) 66%, transparent);
+  box-shadow: inset -1px 0 var(--portal-divider);
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame :is(.sidebar, .panel) {
+  background-color: color-mix(in srgb, var(--bg-1) 58%, transparent);
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame :is(.chat > header, .me) {
+  background-color: color-mix(in srgb, var(--bg-0) 48%, transparent);
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame .me {
+  border-radius: var(--portal-pane-curve) !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame .sidebar > header {
+  background-color: var(--server-header, color-mix(in srgb, var(--bg-0) 48%, transparent));
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame .sidebar > header:has(> .conn-wave) {
+  height: calc(var(--header-h) - 6px);
+  margin: 2px 6px 4px;
+  overflow: clip;
+  border-bottom: 0;
+  border-radius: 999px !important;
+  box-shadow: inset 0 0 0 1px var(--portal-divider);
+}
+
+:scope[data-theme^="plugin:portal:"] .sidebar > header:has(> .conn-wave) > :is(.server-btn, .icon-btn) {
+  border-radius: 999px !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame :is(.rail .tile, .me .icon-btn, .me .server-btn, .composer .frame, .home .server, .home .acts .btn) {
+  border-radius: max(7px, calc(var(--portal-pane-curve) / 2)) !important;
 }
 
 :scope[data-theme^="plugin:portal:"] :is(.sidebar, .chat, .panel, .creator, .modal, .stage) > header,
 :scope[data-theme^="plugin:portal:"] :is(.me, .update-bar, .composer .frame, .home .server) {
   background-image: var(--portal-panel-light);
-  border-color: var(--portal-seam);
+  border-color: var(--portal-divider);
 }
 
 :scope[data-theme^="plugin:portal:"] :is(.rail .tile.active, .rail .tile:hover, .composer .frame:focus-within) {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, var(--text)), 0 0 10px var(--portal-blue-wash);
 }
 
-:scope[data-theme^="plugin:portal:"] :is(.row.channel.selected, .dm-row.viewing, .chat-tab.active) {
+:scope[data-theme^="plugin:portal:"] :is(.row.channel.selected, .dm-row.viewing) {
   background-image: linear-gradient(90deg, var(--portal-blue-wash), transparent 70%);
+}
+
+:scope[data-theme^="plugin:portal:"] .chat.video-only {
+  --tabs-h: calc(var(--control-h) + 6px);
+}
+
+:scope[data-theme^="plugin:portal:"] .tabs-wrap {
+  background: transparent;
+  border-radius: max(10px, calc(var(--portal-pane-curve) / 2)) !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .tabs-wrap .chat-tabs {
+  gap: 4px;
+  padding: 3px 6px;
+  border-bottom: 0;
+  background-color: color-mix(in srgb, var(--bg-1) 89%, var(--text));
+  box-shadow: inset 0 0 0 1px var(--portal-divider);
+  border-radius: inherit !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .tabs-wrap:is(.clear, .own) .chat-tabs {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+:scope[data-theme^="plugin:portal:"] .chat-tabs .chat-tab {
+  border: 0;
+  border-radius: 999px !important;
+  background-image: none;
+  background-color: color-mix(in srgb, var(--bg-2) 56%, transparent);
+}
+
+:scope[data-theme^="plugin:portal:"] .chat-tabs .chat-tab:hover {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+:scope[data-theme^="plugin:portal:"] .chat-tabs .chat-tab.active {
+  background-color: color-mix(in srgb, var(--bg-2) 89%, var(--accent));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 62%, var(--line));
+}
+
+:scope[data-theme^="plugin:portal:"] .chat-tabs .chat-tab :is([role="tab"], .close, .badge) {
+  border-radius: inherit !important;
 }
 
 :scope[data-theme^="plugin:portal:"] .btn.primary {
@@ -240,6 +347,11 @@
   box-shadow: 0 1px 0 var(--portal-blue-rim) inset, 0 -1px 0 var(--portal-orange-wash) inset, 0 12px 34px #060e2360;
 }
 
+:scope[data-theme^="plugin:portal:"] .backdrop:not(.windowed) > .modal {
+  border-radius: var(--portal-pane-curve) !important;
+  overflow: clip;
+}
+
 :scope[data-theme^="plugin:portal:"] .backdrop.windowed {
   padding: var(--portal-margin);
   background: transparent;
@@ -247,7 +359,7 @@
 
 :scope[data-theme^="plugin:portal:"] :is(.backdrop.windowed > .modal, .creator:not(.docked)) {
   border: var(--portal-rim-width) solid transparent;
-  border-radius: var(--portal-inner-curve) !important;
+  border-radius: var(--portal-pane-curve) !important;
   background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box, var(--portal-edge) border-box;
   overflow: clip;
 }
@@ -268,10 +380,24 @@
 @media (max-width: 600px), (max-height: 560px) {
   :scope[data-theme^="plugin:portal:"] {
     --portal-margin: 4px;
-    --portal-bezel: 4px;
     --portal-rim-width: 2px;
-    --portal-curve: 16px / 24px;
-    --portal-inner-curve: 7px;
+    --portal-radius-x: 16px;
+    --portal-radius-y: 24px;
+    --portal-pane-curve: 11px;
+    --portal-inset-x: 12px;
+    --portal-inset-y: 10px;
+  }
+  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) {
+    --portal-radius-x: 26px;
+    --portal-radius-y: 38px;
+  }
+}
+
+@media (max-width: 600px) {
+  :scope[data-theme^="plugin:portal:"] .home[data-background]::before {
+    inset: auto 7% 10% auto;
+    width: min(58%, 240px);
+    opacity: 0.3;
   }
 }
 
