@@ -3,6 +3,8 @@
   "version": 1,
   "id": "portal",
   "name": "Portal",
+  "desktopFrame": "custom",
+  "transparentBackground": true,
   "variants": [
     {
       "id": "light",
@@ -103,6 +105,11 @@
 
 :scope[data-theme^="plugin:portal:"] #app { padding: var(--portal-margin); }
 
+:scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) {
+  --portal-margin: clamp(4px, 0.9vmin, 9px);
+  --portal-curve: clamp(22px, 10.5vmin, 96px) / clamp(32px, 13vmin, 116px);
+}
+
 :scope[data-theme^="plugin:portal:"] .app-frame {
   position: relative;
   padding: var(--portal-bezel);
@@ -110,6 +117,16 @@
   border-radius: var(--portal-curve) !important;
   background: linear-gradient(115deg, #152944, #0c131d 30% 66%, #351a11) padding-box, var(--portal-edge) border-box;
   box-shadow: -5px 0 24px #218fff5c, 5px 0 24px #ff7a0057, inset 0 0 6px #000b;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame[data-window-frame="transparent"] {
+  overflow: clip;
+  background: linear-gradient(110deg, #17334d, #0c151f 27% 68%, #432315) padding-box, var(--portal-edge) border-box;
+  box-shadow: -3px 0 14px #218fff4d, 3px 0 14px #ff7a0045, inset 0 0 6px #000b;
+}
+
+:scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) > :is(.backdrop, .viewer) {
+  clip-path: inset(var(--portal-margin) round var(--portal-curve));
 }
 
 /* The light on the rim is decorative. The app itself stays still and can keep its regular hit areas. */
@@ -125,6 +142,39 @@
 :scope[data-theme^="plugin:portal:"] .app-frame > .app {
   border-radius: var(--portal-inner-curve) !important;
   box-shadow: 0 0 0 1px #a5b9d050;
+}
+
+:scope[data-theme^="plugin:portal:"] .window-caption {
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding-inline: clamp(12px, 4.5vmin, 40px);
+  background: transparent;
+}
+
+:scope[data-theme^="plugin:portal:"] .window-caption button {
+  --portal-button-light: color-mix(in srgb, var(--portal-blue-rim) 65%, #fff);
+  width: 34px;
+  height: 26px;
+  border-radius: 50% !important;
+  background: transparent;
+  color: var(--portal-button-light);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portal-button-light) 19%, transparent);
+  outline-offset: -2px;
+}
+
+:scope[data-theme^="plugin:portal:"] .window-caption .window-maximize {
+  --portal-button-light: #edf4fa;
+}
+
+:scope[data-theme^="plugin:portal:"] .window-caption .window-close {
+  --portal-button-light: var(--portal-orange-rim);
+}
+
+:scope[data-theme^="plugin:portal:"] .window-caption button:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--portal-button-light) 18%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--portal-button-light) 75%, transparent),
+    0 0 10px color-mix(in srgb, var(--portal-button-light) 50%, transparent);
 }
 
 :scope[data-theme^="plugin:portal:"] .app-frame > .update-bar {
