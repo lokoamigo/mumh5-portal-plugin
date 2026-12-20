@@ -1,0 +1,333 @@
+/* mumh5-theme-plugin
+{
+  "version": 1,
+  "id": "portal",
+  "name": "Portal",
+  "variants": [
+    {
+      "id": "light",
+      "name": "Portal",
+      "note": "Light chamber with a glowing portal frame",
+      "light": true,
+      "labels": { "de": { "name": "Portal", "note": "Helle Kammer mit leuchtendem Portalrahmen" } }
+    },
+    {
+      "id": "dark",
+      "name": "Portal dark",
+      "note": "Dark chamber with a glowing portal frame",
+      "light": false,
+      "labels": { "de": { "name": "Portal dunkel", "note": "Dunkle Kammer mit leuchtendem Portalrahmen" } }
+    }
+  ]
+}
+*/
+
+/* A curved aperture around the entire interface, with smaller portals for media. */
+
+:scope[data-theme="plugin:portal:light"], :scope[data-theme-preview="plugin:portal:light"] {
+  --rail: #d1dce7;
+  --bg-0: #dde6ee;
+  --bg-1: #edf2f7;
+  --bg-2: #f8fafc;
+  --bg-3: #e5ecf3;
+  --bg-hover: #dce8f3;
+  --bg-active: #cfdfed;
+  --line: #c2cfdb;
+  --text: #172534;
+  --text-dim: #455668;
+  --text-faint: #56697b;
+  --accent: #075fb4;
+  --accent-hover: #074e92;
+  --accent-text: #ffffff;
+  --speaking: #1f9d4c;
+  --danger: #d33a34;
+  --warn: #c25e00;
+  --link: #0b62c4;
+  --portal-blue: #1e8fff;
+  --portal-blue-rim: #9fd4ff;
+  --portal-orange: #ff7a00;
+  --portal-orange-rim: #ffc27a;
+  color-scheme: light;
+}
+
+:scope[data-theme="plugin:portal:dark"], :scope[data-theme-preview="plugin:portal:dark"] {
+  --rail: #0a111c;
+  --bg-0: #0d1520;
+  --bg-1: #141f2c;
+  --bg-2: #101923;
+  --bg-3: #1a2837;
+  --bg-hover: #223447;
+  --bg-active: #263d53;
+  --line: #293c4e;
+  --text: #edf4fa;
+  --text-dim: #adbed0;
+  --text-faint: #8d9fb2;
+  --accent: #ff8a1f;
+  --accent-hover: #ffa04a;
+  --accent-text: #000000;
+  --speaking: #3bd16f;
+  --danger: #f0504a;
+  --warn: #ffb02e;
+  --link: #4fb3ff;
+  --portal-blue: #2a9bff;
+  --portal-blue-rim: #7cc4ff;
+  --portal-orange: #ff8a1f;
+  --portal-orange-rim: #ffbd6e;
+  color-scheme: dark;
+}
+
+:scope {
+  --portal-edge: conic-gradient(from 0deg, #7a8aa8, var(--portal-orange) 54deg, var(--portal-orange-rim) 103deg,
+    #ab461c 144deg, #7586a3 184deg, #196edd 228deg, var(--portal-blue-rim) 285deg, var(--portal-blue) 322deg, #7a8aa8);
+}
+
+:scope[data-theme^="plugin:portal:"] {
+  --portal-margin: clamp(4px, 1.7vmin, 18px);
+  --portal-bezel: clamp(4px, 1.45vmin, 14px);
+  --portal-rim-width: clamp(2px, 0.5vmin, 5px);
+  --portal-curve: clamp(14px, 5.2vmin, 54px) / clamp(22px, 10.4vmin, 90px);
+  --portal-inner-curve: clamp(6px, 1.8vmin, 17px);
+  --portal-grid: color-mix(in srgb, var(--text) 5%, transparent);
+  --portal-blue-wash: color-mix(in srgb, var(--portal-blue) 12%, transparent);
+  --portal-orange-wash: color-mix(in srgb, var(--portal-orange) 10%, transparent);
+  --portal-seam: color-mix(in srgb, var(--portal-blue) 30%, var(--line));
+  --portal-panel-light: linear-gradient(110deg, var(--portal-blue-wash), transparent 60%, var(--portal-orange-wash));
+}
+
+:scope[data-theme^="plugin:portal:"] body {
+  background:
+    radial-gradient(ellipse at left top, #102641, transparent 56%),
+    radial-gradient(ellipse at right bottom, #28190f, transparent 56%),
+    #080d15;
+}
+
+:scope[data-theme^="plugin:portal:"] #app { padding: var(--portal-margin); }
+
+:scope[data-theme^="plugin:portal:"] .app-frame {
+  position: relative;
+  padding: var(--portal-bezel);
+  border: var(--portal-rim-width) solid transparent;
+  border-radius: var(--portal-curve) !important;
+  background: linear-gradient(115deg, #152944, #0c131d 30% 66%, #351a11) padding-box, var(--portal-edge) border-box;
+  box-shadow: -5px 0 24px #218fff5c, 5px 0 24px #ff7a0057, inset 0 0 6px #000b;
+}
+
+/* The light on the rim is decorative. The app itself stays still and can keep its regular hit areas. */
+:scope[data-theme^="plugin:portal:"] .app-frame::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--portal-rim-width));
+  pointer-events: none;
+  border-radius: inherit !important;
+  box-shadow: inset 0 0 0 1px #ffffff65, -2px 0 10px #52aaff66, 2px 0 10px #ff9a4266;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame > .app {
+  border-radius: var(--portal-inner-curve) !important;
+  box-shadow: 0 0 0 1px #a5b9d050;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame > .update-bar {
+  border-radius: var(--portal-inner-curve) var(--portal-inner-curve) 0 0 !important;
+}
+
+:scope[data-theme^="plugin:portal:"] .update-bar + .app {
+  border-start-start-radius: 0 !important;
+  border-start-end-radius: 0 !important;
+}
+
+/* Low-contrast chamber panels sit behind any background selected by the user. */
+:scope[data-theme^="plugin:portal:"] :is(.home[data-background], .chat) {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, var(--portal-blue-wash), transparent 62%),
+    radial-gradient(ellipse at 100% 100%, var(--portal-orange-wash), transparent 52%),
+    linear-gradient(var(--portal-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--portal-grid) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+}
+
+:scope[data-theme^="plugin:portal:"] .home[data-background]::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  pointer-events: none;
+  inset: 12% 9% auto auto;
+  width: min(46%, 470px);
+  aspect-ratio: 1.42;
+  border-radius: 50% !important;
+  transform: rotate(-24deg);
+  background: var(--portal-edge);
+  mask-image: radial-gradient(ellipse closest-side, transparent 82%, #0008 91%, #000 95%, transparent);
+  opacity: 0.45;
+}
+
+:scope[data-theme^="plugin:portal:"] .app-frame .rail {
+  background: linear-gradient(180deg, var(--portal-blue-wash), transparent 48%, var(--portal-orange-wash)), var(--rail);
+  box-shadow: inset -1px 0 var(--portal-seam);
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.sidebar, .chat, .panel, .creator, .modal, .stage) > header,
+:scope[data-theme^="plugin:portal:"] :is(.me, .update-bar, .composer .frame, .home .server) {
+  background-image: var(--portal-panel-light);
+  border-color: var(--portal-seam);
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.rail .tile.active, .rail .tile:hover, .composer .frame:focus-within) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, var(--text)), 0 0 10px var(--portal-blue-wash);
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.row.channel.selected, .dm-row.viewing, .chat-tab.active) {
+  background-image: linear-gradient(90deg, var(--portal-blue-wash), transparent 70%);
+}
+
+:scope[data-theme^="plugin:portal:"] .btn.primary {
+  background-image: linear-gradient(135deg, #ffffff24, transparent 60%);
+  box-shadow: inset 0 1px #ffffff32;
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.modal, .menu, .pop, .emoji-pop, .card[role="dialog"]) {
+  border-color: var(--portal-seam);
+  box-shadow: 0 1px 0 var(--portal-blue-rim) inset, 0 -1px 0 var(--portal-orange-wash) inset, 0 12px 34px #060e2360;
+}
+
+:scope[data-theme^="plugin:portal:"] .backdrop.windowed {
+  padding: var(--portal-margin);
+  background: transparent;
+}
+
+:scope[data-theme^="plugin:portal:"] :is(.backdrop.windowed > .modal, .creator:not(.docked)) {
+  border: var(--portal-rim-width) solid transparent;
+  border-radius: var(--portal-inner-curve) !important;
+  background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box, var(--portal-edge) border-box;
+  overflow: clip;
+}
+
+:scope[data-theme^="plugin:portal:"] .backdrop.windowed > .modal {
+  height: 100% !important;
+  max-height: 100%;
+}
+
+:scope[data-theme^="plugin:portal:"] .creator:not(.docked) { inset: var(--portal-margin); }
+
+@keyframes portal_rim-glow { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :scope[data-theme^="plugin:portal:"] .app-frame::after { animation: portal_rim-glow 5s ease-in-out infinite; }
+}
+
+@media (max-width: 600px), (max-height: 560px) {
+  :scope[data-theme^="plugin:portal:"] {
+    --portal-margin: 4px;
+    --portal-bezel: 4px;
+    --portal-rim-width: 2px;
+    --portal-curve: 16px / 24px;
+    --portal-inner-curve: 7px;
+  }
+}
+
+/* Pictures (chat images, files, media links, link previews) open in orange portals, videos (the player's
+   picture, YouTube) in blue ones, and the other color circulates around the rim. --pc is a portal's
+   color, --pc2 the other one, --pr its bright rim. Fullscreen stays square,
+   and zero-sized marker images stay as they are. */
+:scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img) {
+  --pc: var(--portal-orange);
+  --pc2: var(--portal-blue);
+  --pr: var(--portal-orange-rim);
+}
+:scope[data-theme^="plugin:portal:"] :is(.media-player.video:not(:fullscreen) .stage, .yt) {
+  --pc: var(--portal-blue);
+  --pc2: var(--portal-orange);
+  --pr: var(--portal-blue-rim);
+}
+:scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img, .media-player.video:not(:fullscreen) .stage, .yt .facade, .yt iframe) {
+  border-radius: 50% !important;
+  overflow: hidden;
+  --pm: color-mix(in srgb, var(--pc), var(--pc2));
+  border: 3px solid;
+  /* On an oval each side colors a quarter of the rim */
+  border-color: var(--pc) var(--pm) var(--pc2) var(--pm);
+  outline: 2px solid var(--pr);
+  outline-offset: -6px;
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--pc) 70%, transparent);
+  background-color: #000;
+}
+/* The thumbnail's link is square; leave room for the glow */
+:scope[data-theme^="plugin:portal:"] .thumb { padding: 6px; }
+:scope[data-theme^="plugin:portal:"] .media-player.video:not(:fullscreen) { background: transparent; padding-top: 8px; }
+:scope[data-theme^="plugin:portal:"] .media-player.video:not(:fullscreen) .stage { margin-inline: 8px; }
+:scope[data-theme^="plugin:portal:"] .media-player.video:not(:fullscreen) video { background: #000; }
+:scope[data-theme^="plugin:portal:"] .yt { background: transparent; border: 0; }
+/* Above the portal's edge, the oval would cut it off */
+:scope[data-theme^="plugin:portal:"] .yt .open { z-index: 2; }
+
+/* Motion: a portal opens from a bright point, its glow circles the rim and its edge flickers.
+   Only without reduced motion: the global rule in app.css would make the endless ones flash. */
+@property --portal_spin { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+@keyframes portal_open {
+  0% { transform: scale(0.06, 0.12); opacity: 0; filter: brightness(3) saturate(0.4); }
+  55% { transform: scale(1.06, 1.03); opacity: 1; filter: brightness(1.6); }
+  80% { transform: scale(0.98, 1.01); }
+  100% { transform: none; filter: none; }
+}
+/* The two colors go round the rim clockwise, each with its glow on its side */
+@keyframes portal_orbit {
+  0%   { box-shadow: 0px -5px 16px 1px color-mix(in srgb, var(--pc) 85%, transparent), 0px 5px 16px 1px color-mix(in srgb, var(--pc2) 85%, transparent); }
+  25%  { box-shadow: 5px 0px 16px 1px color-mix(in srgb, var(--pc) 85%, transparent), -5px 0px 16px 1px color-mix(in srgb, var(--pc2) 85%, transparent); }
+  50%  { box-shadow: 0px 5px 16px 1px color-mix(in srgb, var(--pc) 85%, transparent), 0px -5px 16px 1px color-mix(in srgb, var(--pc2) 85%, transparent); }
+  75%  { box-shadow: -5px 0px 16px 1px color-mix(in srgb, var(--pc) 85%, transparent), 5px 0px 16px 1px color-mix(in srgb, var(--pc2) 85%, transparent); }
+  100% { box-shadow: 0px -5px 16px 1px color-mix(in srgb, var(--pc) 85%, transparent), 0px 5px 16px 1px color-mix(in srgb, var(--pc2) 85%, transparent); }
+}
+@keyframes portal_circulate {
+  0%   { border-color: var(--pc) var(--pm) var(--pc2) var(--pm); }
+  25%  { border-color: var(--pm) var(--pc) var(--pm) var(--pc2); }
+  50%  { border-color: var(--pc2) var(--pm) var(--pc) var(--pm); }
+  75%  { border-color: var(--pm) var(--pc2) var(--pm) var(--pc); }
+  100% { border-color: var(--pc) var(--pm) var(--pc2) var(--pm); }
+}
+@keyframes portal_flicker {
+  0%, 100% { outline-color: var(--pr); outline-offset: -6px; }
+  30% { outline-color: color-mix(in srgb, var(--pr) 55%, #fff); outline-offset: -5px; }
+  45% { outline-color: var(--pc); outline-offset: -7px; }
+  70% { outline-color: color-mix(in srgb, var(--pr) 80%, #fff); outline-offset: -5px; }
+}
+@keyframes portal_spin { to { --portal_spin: 360deg; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img, .media-player.video:not(:fullscreen) .stage) {
+    animation: portal_open 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both, portal_orbit 2.6s linear 520ms infinite, portal_circulate 2.6s linear 520ms infinite, portal_flicker 1.7s steps(6, jump-none) 520ms infinite;
+  }
+  /* The YouTube box has no edge of its own; its picture has */
+  :scope[data-theme^="plugin:portal:"] .yt { animation: portal_open 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  :scope[data-theme^="plugin:portal:"] :is(.yt .facade, .yt iframe) {
+    animation: portal_orbit 2.6s linear 520ms infinite, portal_circulate 2.6s linear 520ms infinite, portal_flicker 1.7s steps(6, jump-none) 520ms infinite;
+  }
+  /* Hovered, the portal's energy speeds up */
+  :scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img, .media-player.video:not(:fullscreen) .stage):hover {
+    animation-duration: 520ms, 1.1s, 1.1s, 0.8s;
+  }
+  :scope[data-theme^="plugin:portal:"] .yt:hover :is(.facade, iframe) { animation-duration: 1.1s, 1.1s, 0.8s; }
+  /* Where the portal is an element (videos), a swirl of energy runs around the inside of the rim */
+  :scope[data-theme^="plugin:portal:"] :is(.media-player.video:not(:fullscreen) .stage, .yt)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50% !important;
+    background: conic-gradient(from var(--portal_spin), var(--pc), transparent 16%, var(--pr) 25%, transparent 34%, var(--pc2) 50%, transparent 66%, var(--pr) 75%, transparent 84%, var(--pc));
+    -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 96%, transparent 100%);
+    mask: radial-gradient(closest-side, transparent 88%, #000 96%, transparent 100%);
+    animation: portal_spin 2.6s linear infinite;
+  }
+}
+
+.mini:scope[data-theme-preview^="plugin:portal:"] {
+  border: 2px solid transparent;
+  border-radius: 14px / 20px !important;
+  background: linear-gradient(var(--bg-1), var(--bg-1)) padding-box, var(--portal-edge) border-box;
+}
+/* The media keeps its own portals inside the window. */
+:scope[data-theme-preview^="plugin:portal:"] .m-chat i.a,
+:scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { width: 12px; height: 16px; background: transparent; border: 2px solid var(--portal-blue); border-radius: 50% !important; }
+:scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { border-color: var(--portal-orange); }
