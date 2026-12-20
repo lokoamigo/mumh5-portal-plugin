@@ -137,6 +137,11 @@
   box-shadow: -3px 0 14px #218fff4d, 3px 0 14px #ff7a0045;
 }
 
+/* The window ends at the rim, so an outer glow would only show in the corners, cut off square. */
+:scope[data-theme^="plugin:portal:"] .app-frame[data-window-frame="transparent"] {
+  box-shadow: none;
+}
+
 :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) > :is(.backdrop, .viewer) {
   clip-path: inset(var(--portal-rim-width) round var(--portal-inner-curve));
 }
