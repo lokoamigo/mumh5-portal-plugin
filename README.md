@@ -1,0 +1,55 @@
+# Portal for mumh5
+
+Two color schemes, **Portal** (light) and **Portal dark**, in one theme plugin for
+[mumh5](https://github.com/licentiapoetica/mumh5). The whole app sits inside a glowing portal rim,
+pictures and videos open in small portals, and the panels, tabs and bars follow its curves.
+
+In the desktop app the plugin replaces the system window frame: the rim is the window's edge, the
+corners outside it are clear, and the window buttons sit inside the rim. Maximized or in fullscreen
+the rim runs straight into the screen's corners. App windows opened while Portal is active (Settings,
+theme creator, roles, stream) get the same frame. In the browser the colors and effects apply, the
+window keeps the browser's frame.
+
+## Install
+
+1. Download `portal.mumh5-theme.css`.
+2. In mumh5 open **Settings → Appearance → Color scheme → Theme plugins → Import plugin** and choose
+   the file.
+3. Pick **Portal** or **Portal dark** in the color scheme list.
+
+Importing a newer file replaces the plugin; your selection and any colors you changed in the theme
+creator stay. Delete it in the same place.
+
+Needs a mumh5 build with the theme plugin API: `desktopFrame`, `transparentBackground`, and
+`data-window-frame` and `data-window-state` on `.app-frame`.
+
+## Tests
+
+The tests run against a mumh5 checkout, `../mumh5` by default or `MUMH5_DIR`. Build it there first
+(`npm ci && npm run build`); this project has no dependencies of its own.
+
+```bash
+npm test                  # contrast of both variants, by mumh5's rules
+npm run test:e2e          # in the built desktop app: frame, rim, popups, media, square corners when maximized
+```
+
+On Linux the E2E needs a window manager. `tools/wayland/wl.sh` starts a private headless KWin
+(`kwin_wayland --virtual`, its own runtime dir and D-Bus, nothing shows on screen):
+
+```bash
+npm run test:e2e:wayland                                 # as a native Wayland client
+XWAYLAND=1 tools/wayland/wl.sh node test/portal.e2e.ts   # as an X11 client through Xwayland
+npm run test:wayland:input                               # real pointer input: drag, every edge and corner, buttons
+KWIN_SCALE=1.5 npm run test:wayland:input                # the same at a fractional scale
+```
+
+`test:wayland:input` compiles `tools/wayland/eiptr.c`, which sends pointer input through KWin's EIS
+remote desktop interface (needs libei and libsystemd headers). `kgeom.sh` reads and sets window
+geometry through KWin scripting.
+
+On Wayland the compositor places windows: switching between a framed scheme and Portal opens the
+main window again, with the same size and state, where KWin puts it.
+
+## History
+
+See [HISTORY.md](HISTORY.md).

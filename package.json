@@ -1,0 +1,13 @@
+{
+  "name": "mumh5-portal-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Portal and Portal dark: a theme plugin for mumh5 that frames the whole app in a glowing portal",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/contrast.test.ts",
+    "test:e2e": "node test/portal.e2e.ts",
+    "test:e2e:wayland": "MUMH5_E2E_WAYLAND=1 tools/wayland/wl.sh node test/portal.e2e.ts",
+    "test:wayland:input": "cc -O1 -o tools/wayland/eiptr tools/wayland/eiptr.c $(pkg-config --cflags --libs libei-1.0 libsystemd) && tools/wayland/wl.sh node tools/wayland/interactive.mjs"
+  }
+}

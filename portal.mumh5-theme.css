@@ -270,16 +270,17 @@
 }
 
 :scope[data-theme^="plugin:portal:"] .app-frame .sidebar > header:has(> .conn-wave) {
-  height: calc(var(--header-h) - 6px);
-  margin: 2px 6px 4px;
+  /* As high and wide as the button bar */
+  height: var(--footer-h);
+  margin: 2px 0 4px;
   overflow: clip;
   border-bottom: 0;
-  border-radius: 999px !important;
+  border-radius: var(--portal-pane-curve) !important;
   box-shadow: inset 0 0 0 1px var(--portal-divider);
 }
 
 :scope[data-theme^="plugin:portal:"] .sidebar > header:has(> .conn-wave) > :is(.server-btn, .icon-btn) {
-  border-radius: 999px !important;
+  border-radius: max(7px, calc(var(--portal-pane-curve) / 2)) !important;
 }
 
 :scope[data-theme^="plugin:portal:"] .app-frame :is(.rail .tile, .me .icon-btn, .me .server-btn, .composer .frame, .home .server, .home .acts .btn) {
@@ -512,3 +513,11 @@
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.a,
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { width: 12px; height: 16px; background: transparent; border: 2px solid var(--portal-blue); border-radius: 50% !important; }
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { border-color: var(--portal-orange); }
+
+/* Maximized or fullscreen, the screen's edges are the window's: the rim runs straight into its corners.
+   Last, so it wins over the compact sizes above. */
+:scope[data-theme^="plugin:portal:"] #app:has(> .app-frame:is([data-window-state="maximized"], [data-window-state="fullscreen"])) {
+  --portal-margin: 0px;
+  --portal-radius-x: 0px;
+  --portal-radius-y: 0px;
+}
