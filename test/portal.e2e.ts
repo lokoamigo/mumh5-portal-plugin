@@ -145,10 +145,22 @@ try {
   assert.equal(await contentsInsideRim(), true, 'the content corners clear the rim');
   if (process.platform === 'linux') {
     const { id, size } = await frame();
-    await app.evaluate(({ BaseWindow }, id) => BaseWindow.fromId(id)!.setSize(420, 520), id);
-    await page.waitForFunction(() => window.innerWidth <= 420 && window.innerHeight <= 520);
-    assert.equal(await contentsInsideRim(), true, 'the content clears the rim in a compact window');
-    assert.equal(await appFrame.evaluate(el => getComputedStyle(el).borderTopLeftRadius), '32px 46px');
+    const resize = async (width: number, height: number) => {
+      await app.evaluate(({ BaseWindow }, { id, width, height }) => BaseWindow.fromId(id)!.setSize(width, height), { id, width, height });
+      await page.waitForFunction(([width, height]) => innerWidth === width && innerHeight === height, [width, height]);
+      assert.equal(await contentsInsideRim(), true, 'the content clears the rim after resizing');
+      return appFrame.evaluate(el => getComputedStyle(el).borderTopLeftRadius.split(' ').map(parseFloat));
+    };
+    const compact = await resize(420, 520);
+    const belowWidth = await resize(599, 760);
+    const aboveWidth = await resize(601, 760);
+    const belowHeight = await resize(650, 559);
+    const aboveHeight = await resize(650, 561);
+    assert.ok(compact.every((radius, axis) => radius < belowWidth[axis] && radius < belowHeight[axis]));
+    for (const [below, above] of [[belowWidth, aboveWidth], [belowHeight, aboveHeight]]) {
+      assert.ok(below.every((radius, axis) => above[axis] > radius && above[axis] - radius < 1),
+        'both radii grow continuously across the compact layout breakpoint');
+    }
     await app.evaluate(({ BaseWindow }, { id, size }) => BaseWindow.fromId(id)!.setSize(size[0], size[1]), { id, size });
     await page.waitForFunction(width => window.innerWidth >= width, size[0]);
   }
@@ -158,20 +170,23 @@ try {
     const frame = el as HTMLElement;
     const savedState = frame.dataset.windowState!;
     const radius = () => parseFloat(getComputedStyle(frame).borderTopLeftRadius);
+    const inset = () => frame.getBoundingClientRect().right - frame.querySelector('.window-close')!.getBoundingClientRect().right;
     const move = (state: string) => {
       const start = radius();
+      const startInset = inset();
       frame.dataset.windowState = state;
       radius();
       const transition = frame.parentElement!.getAnimations().find(animation =>
         'transitionProperty' in animation && animation.transitionProperty === '--portal_roundness');
-      let middle = null;
+      let middle = null, middleInset = null;
       if (transition) {
         transition.pause();
         transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
         middle = radius();
+        middleInset = inset();
         transition.finish();
       }
-      return { start, middle, end: radius() };
+      return { start, middle, end: radius(), startInset, middleInset, endInset: inset() };
     };
     try {
       return [move('snapped'), move('normal')];
@@ -184,6 +199,8 @@ try {
   assert.ok(undock.middle !== null && undock.start < undock.middle && undock.middle < undock.end);
   assert.equal(dock.end, 0);
   assert.equal(undock.end, dock.start);
+  assert.ok(dock.middleInset !== null && dock.startInset > dock.middleInset && dock.middleInset > dock.endInset);
+  assert.ok(undock.middleInset !== null && undock.startInset < undock.middleInset && undock.middleInset < undock.endInset);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const staticSnap = await appFrame.evaluate(async el => {
     const frame = el as HTMLElement;
@@ -267,7 +284,13 @@ try {
         const { borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius } = getComputedStyle(el);
         return [borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius];
       }), ['0px', '0px', '0px', '0px'], 'all four corners are square when windows share an edge');
-      assert.deepEqual(await buttonOffsets(), roundedOffsets, 'snapping preserves the caption button positions');
+      const squareOffsets = await buttonOffsets();
+      const shift = roundedOffsets[0][0] - squareOffsets[0][0];
+      assert.ok(shift > 0, 'docking moves the caption buttons toward the outer edge');
+      for (const [i, [x, y]] of squareOffsets.entries()) {
+        assert.ok(Math.abs(roundedOffsets[i][0] - x - shift) < 0.1);
+        assert.equal(y, roundedOffsets[i][1]);
+      }
       await setGeometry(neighbour, 656, 120, 440, 520);
       await state('normal');
       assert.notEqual((await corner())[1], '0px', 'moving the neighbour away restores the curves');

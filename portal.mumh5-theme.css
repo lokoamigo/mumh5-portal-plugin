@@ -93,11 +93,11 @@
 :scope[data-theme^="plugin:portal:"] {
   --portal-margin: clamp(4px, 1.7vmin, 18px);
   --portal-rim-width: clamp(2px, 0.5vmin, 5px);
-  --portal-rounded-x: clamp(16px, 5.8vmin, 60px);
-  --portal-rounded-y: clamp(24px, 11.4vmin, 100px);
+  --portal-rounded-x: clamp(14px, calc(8vmin - 16px), 60px);
+  --portal-rounded-y: clamp(22px, calc(16vmin - 40px), 100px);
   --portal-pane-curve: clamp(10px, 2.5vmin, 24px);
-  --portal-inset-x: clamp(12px, 4.5vmin, 42px);
-  --portal-inset-y: clamp(12px, 3.6vmin, 32px);
+  --portal-inset-x: clamp(12px, calc(6.3vmin - 14px), 42px);
+  --portal-inset-y: clamp(10px, calc(5.1vmin - 12px), 32px);
   --portal-grid: color-mix(in srgb, var(--text) 3%, transparent);
   --portal-blue-wash: color-mix(in srgb, var(--portal-blue) 12%, transparent);
   --portal-orange-wash: color-mix(in srgb, var(--portal-orange) 10%, transparent);
@@ -119,6 +119,10 @@
   --portal-curve: var(--portal-radius-x) / var(--portal-radius-y);
   --portal-inner-curve: max(0px, calc(var(--portal-radius-x) - var(--portal-rim-width))) /
     max(0px, calc(var(--portal-radius-y) - var(--portal-rim-width)));
+  /* --portal_roundness does not inherit, so the caption gets its animated end inset from here:
+     the buttons slide into the corner with the same progress as the rim. */
+  --portal-caption-inset: max(var(--portal-inset-x), calc(var(--portal-rounded-x) * 0.72));
+  --portal-caption-inset-end: calc(10px + (var(--portal-caption-inset) - 10px) * var(--portal_roundness, 1));
   padding: var(--portal-margin);
 }
 
@@ -126,8 +130,8 @@
   /* The straight parts of the visible rim coincide with the native resize edges. */
   --portal-margin: 0px;
   --portal-rim-width: clamp(4px, 0.65vmin, 6px);
-  --portal-rounded-x: clamp(26px, 11.8vmin, 108px);
-  --portal-rounded-y: clamp(38px, 14.4vmin, 128px);
+  --portal-rounded-x: clamp(20px, calc(16.4vmin - 37px), 108px);
+  --portal-rounded-y: clamp(32px, calc(18.2vmin - 30px), 128px);
 }
 
 /* The caption and app share one background inside the rim. */
@@ -208,8 +212,7 @@
   gap: 3px;
   min-height: 34px;
   margin-block-start: 4px;
-  /* Keep the same clearance for the caption when the window squares off. */
-  padding-inline: max(var(--portal-inset-x), calc(var(--portal-rounded-x) * 0.72));
+  padding-inline: var(--portal-caption-inset) var(--portal-caption-inset-end);
   background: transparent;
 }
 
@@ -435,15 +438,6 @@
   :scope[data-theme^="plugin:portal:"] {
     --portal-margin: 4px;
     --portal-rim-width: 2px;
-    --portal-rounded-x: 18px;
-    --portal-rounded-y: 28px;
-    --portal-pane-curve: 11px;
-    --portal-inset-x: 12px;
-    --portal-inset-y: 10px;
-  }
-  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) {
-    --portal-rounded-x: 32px;
-    --portal-rounded-y: 46px;
   }
 }
 
@@ -602,8 +596,7 @@
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { width: 12px; height: 16px; background: transparent; border: 2px solid var(--portal-blue); border-radius: 50% !important; }
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { border-color: var(--portal-orange); }
 
-/* At a snapped, maximized or fullscreen window's edges, the rim runs straight into its corners.
-   Last, so it wins over the compact sizes above. */
+/* At a snapped, maximized or fullscreen window's edges, the rim runs straight into its corners. */
 :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame:is([data-window-state="snapped"], [data-window-state="maximized"], [data-window-state="fullscreen"])) {
   --portal-margin: 0px;
   --portal_roundness: 0;
