@@ -24,11 +24,15 @@ Importing a newer file replaces the plugin; your selection and any colors you ch
 creator stay. Delete it in the same place.
 
 Needs a mumh5 build with the theme plugin API: `desktopFrame`, `transparentBackground`, and
-`data-window-frame` and `data-window-state` on `.app-frame`.
+`data-window-frame` and `data-window-state` on `.app-frame`. Until it is merged, that is the
+[`theme-plugin-api`](https://github.com/licentiapoetica/mumh5/tree/theme-plugin-api) branch
+([pull request #178](https://github.com/licentiapoetica/mumh5/pull/178)); the format is described in
+its [`docs/theme-plugins.md`](https://github.com/licentiapoetica/mumh5/blob/theme-plugin-api/docs/theme-plugins.md).
 
 ## Tests
 
-The tests run against a mumh5 checkout, `../mumh5` by default or `MUMH5_DIR`. Build it there first
+The tests run against a checkout of [mumh5](https://github.com/licentiapoetica/mumh5) with the theme
+plugin API, `../mumh5` by default or `MUMH5_DIR`. Build it there first
 (`npm ci && npm run build`); this project has no dependencies of its own.
 
 ```bash
