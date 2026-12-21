@@ -79,8 +79,15 @@
 }
 
 :scope {
-  --portal-edge: conic-gradient(from 0deg, #7a8aa8, var(--portal-orange) 54deg, var(--portal-orange-rim) 103deg,
-    #ab461c 144deg, #7586a3 184deg, #196edd 228deg, var(--portal-blue-rim) 285deg, var(--portal-blue) 322deg, #7a8aa8);
+  --portal-edge-stops: #7a8aa8, var(--portal-orange) 54deg, var(--portal-orange-rim) 103deg,
+    #ab461c 144deg, #7586a3 184deg, #196edd 228deg, var(--portal-blue-rim) 285deg, var(--portal-blue) 322deg, #7a8aa8;
+  --portal-edge: conic-gradient(from 0deg, var(--portal-edge-stops));
+  /* The same colors, faint, for the tint inside */
+  --portal-tint-stops: color-mix(in srgb, #7a8aa8 6%, transparent), color-mix(in srgb, var(--portal-orange) 12%, transparent) 54deg,
+    color-mix(in srgb, var(--portal-orange-rim) 10%, transparent) 103deg, color-mix(in srgb, #ab461c 9%, transparent) 144deg,
+    color-mix(in srgb, #7586a3 6%, transparent) 184deg, color-mix(in srgb, #196edd 11%, transparent) 228deg,
+    color-mix(in srgb, var(--portal-blue-rim) 12%, transparent) 285deg, color-mix(in srgb, var(--portal-blue) 13%, transparent) 322deg,
+    color-mix(in srgb, #7a8aa8 6%, transparent);
 }
 
 :scope[data-theme^="plugin:portal:"] {
@@ -127,14 +134,26 @@
   overflow: clip;
   border: var(--portal-rim-width) solid transparent;
   border-radius: var(--portal-curve) !important;
+  isolation: isolate;
   background:
-    radial-gradient(ellipse at 2% 2%, var(--portal-blue-wash), transparent 56%) padding-box,
-    radial-gradient(ellipse at 100% 100%, var(--portal-orange-wash), transparent 60%) padding-box,
     linear-gradient(var(--portal-grid) 1px, transparent 1px) center / 48px 48px padding-box,
     linear-gradient(90deg, var(--portal-grid) 1px, transparent 1px) center / 48px 48px padding-box,
     linear-gradient(165deg, var(--bg-0), var(--bg-2) 32% 65%, var(--bg-1)) padding-box,
     var(--portal-edge) border-box;
   box-shadow: -3px 0 14px #218fff4d, 3px 0 14px #ff7a0045;
+}
+
+/* The tint follows the rim's colors from the middle outwards, clear in the middle; below the content */
+:scope[data-theme^="plugin:portal:"] .app-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: var(--portal-inner-curve) !important;
+  background: conic-gradient(from var(--portal_rim), var(--portal-tint-stops));
+  -webkit-mask: radial-gradient(farthest-corner, transparent 15%, #000 85%);
+  mask: radial-gradient(farthest-corner, transparent 15%, #000 85%);
 }
 
 /* The window ends at the rim, so an outer glow would only show in the corners, cut off square. */
@@ -379,8 +398,29 @@
 
 @keyframes portal_rim-glow { 50% { opacity: 0.35; } }
 
+/* The rim's colors go round the window, and the tint inside turns with them. Two layers on one
+   clock: animating the frame's own background would repaint the whole window with its grid. */
+@property --portal_rim { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes portal_rim-spin { to { --portal_rim: 360deg; } }
+
 @media (prefers-reduced-motion: no-preference) {
   :scope[data-theme^="plugin:portal:"] .app-frame::after { animation: portal_rim-glow 5s ease-in-out infinite; }
+  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame) { position: relative; }
+  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame)::before {
+    content: '';
+    position: absolute;
+    inset: var(--portal-margin);
+    z-index: 102;
+    pointer-events: none;
+    padding: var(--portal-rim-width);
+    border-radius: var(--portal-curve) !important;
+    background: conic-gradient(from var(--portal_rim), var(--portal-edge-stops));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: portal_rim-spin 9s linear infinite;
+  }
+  :scope[data-theme^="plugin:portal:"] .app-frame::before { animation: portal_rim-spin 9s linear infinite; }
 }
 
 @media (max-width: 600px), (max-height: 560px) {
@@ -502,6 +542,40 @@
     mask: radial-gradient(closest-side, transparent 88%, #000 96%, transparent 100%);
     animation: portal_spin 2.6s linear infinite;
   }
+}
+
+/* Profile pictures and letters open in small blue portals with a swirl spinning inside the rim. The
+   spheres of the sphere setting stay as they are; the box keeps its size, so rows do not move. */
+:scope[data-theme^="plugin:portal:"] .avatar:not(.orb) {
+  --pc: var(--portal-blue);
+  --pc2: var(--portal-orange);
+  --pr: var(--portal-blue-rim);
+  --pm: color-mix(in srgb, var(--pc), var(--pc2));
+  position: relative;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-color: var(--pc) var(--pm) var(--pc2) var(--pm);
+  border-radius: 50% !important;
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--pc) 60%, transparent);
+}
+:scope[data-theme^="plugin:portal:"] .avatar.speaking:not(.orb) {
+  box-shadow: 0 0 0 2px var(--orb-talking, var(--speaking)), 0 0 10px 2px color-mix(in srgb, var(--orb-talking, var(--speaking)) 70%, transparent);
+}
+:scope[data-theme^="plugin:portal:"] .avatar:not(.orb)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50% !important;
+  background: conic-gradient(var(--pc), transparent 16%, var(--pr) 25%, transparent 34%, var(--pc2) 50%, transparent 66%, var(--pr) 75%, transparent 84%, var(--pc));
+  -webkit-mask: radial-gradient(closest-side, transparent 76%, #000 90%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 76%, #000 90%, transparent 100%);
+}
+/* Turned, not repainted: a circle looks the same at every angle, so many of them stay cheap */
+@keyframes portal_twirl { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  :scope[data-theme^="plugin:portal:"] .avatar:not(.orb)::after { animation: portal_twirl 2.6s linear infinite; }
+  :scope[data-theme^="plugin:portal:"] .avatar:not(.orb):hover::after { animation-duration: 1.1s; }
 }
 
 .mini:scope[data-theme-preview^="plugin:portal:"] {
