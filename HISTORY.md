@@ -3,7 +3,13 @@
 Portal started inside mumh5 as two built-in color schemes and became this plugin. The commits of
 `portal.mumh5-theme.css` in this repository are replayed from mumh5 with their original authors, dates
 and messages. The earlier work, from before Portal was a plugin file (in `src/themes.css` and the app
-code), lives on the mumh5 branch `portal-borders` on GitHub:
+code), was on the mumh5 branch `portal-borders`, which is gone from GitHub. The whole branch is kept
+in [history/portal-borders.bundle](history/portal-borders.bundle), merge included. It needs mumh5's
+`e6f136d` (on `main`); in a mumh5 clone:
+
+```bash
+git fetch /path/to/mumh5-portal-plugin/history/portal-borders.bundle portal-borders:portal-borders
+```
 
 - `b6a73c9` fix(theme): make the Portal frame Wayland ready (2026-12-21)
 - `e1a5c85` feat(theme): extend the Portal frame to app popups (2026-12-21)
