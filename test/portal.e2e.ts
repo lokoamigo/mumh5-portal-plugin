@@ -3,6 +3,8 @@
 // Requires a window manager on Linux. MUMH5_E2E_WAYLAND=1 runs it as a native Wayland client;
 // tools/wayland/wl.sh gives it a headless KWin.
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -21,7 +23,10 @@ const { ELECTRON_RUN_AS_NODE, VITE_DEV_SERVER_URL, ...env } = process.env;
 const app = await electron.launch({
   executablePath: path.join(mumh5, 'node_modules/electron/dist', process.platform === 'win32' ? 'electron.exe' : 'electron'),
   args: [mumh5, `--user-data-dir=${profile}`, ...(process.platform === 'linux' ? [`--ozone-platform=${wayland ? 'wayland' : 'x11'}`] : []), '--disable-audio-output'],
-  env
+  // Exercise the standalone X11 watcher in the private Xwayland session, without KWin D-Bus in the app.
+  env: !wayland && env.MUMH5_WL_SANDBOX
+    ? { ...env, DBUS_SESSION_BUS_ADDRESS: `unix:path=${env.MUMH5_WL_SANDBOX}/no-bus` }
+    : env
 });
 try {
   const page = await app.firstWindow();
@@ -29,8 +34,10 @@ try {
   const caption = page.locator('.window-caption');
   const configure = page.getByRole('button', { name: 'Configure', exact: true });
   const frame = () => app.evaluate(({ BaseWindow, WebContentsView }) => {
-    const main = BaseWindow.getAllWindows().find(w => w.contentView.children.some(view => view instanceof WebContentsView))!;
-    const view = main.contentView.children.find(v => v instanceof WebContentsView) as Electron.WebContentsView;
+    const isMain = (view: unknown): view is Electron.WebContentsView =>
+      view instanceof WebContentsView && view.webContents.getURL().startsWith('file:');
+    const main = BaseWindow.getAllWindows().find(win => win.contentView.children.some(isMain))!;
+    const view = main.contentView.children.find(isMain)!;
     return { id: main.id, contents: view.webContents.id, maximized: main.isMaximized(), fullscreen: main.isFullScreen(), size: main.getSize() };
   });
   const waitFor = async (check: () => Promise<boolean>) => {
@@ -102,7 +109,8 @@ try {
     return [rim.left, rim.top, innerWidth - rim.right, innerHeight - rim.bottom];
   }), [0, 0, 0, 0], 'the visible rim meets the native resize edges');
   const png = await app.evaluate(async ({ BaseWindow, WebContentsView }) => {
-    const view = BaseWindow.getAllWindows().flatMap(w => w.contentView.children).find(v => v instanceof WebContentsView)!;
+    const view = BaseWindow.getAllWindows().flatMap(win => win.contentView.children)
+      .find(view => view instanceof WebContentsView && view.webContents.getURL().startsWith('file:')) as Electron.WebContentsView;
     return (await view.webContents.capturePage()).toPNG().toString('base64');
   });
   const alpha = await page.evaluate(async data => {
@@ -140,15 +148,74 @@ try {
     await app.evaluate(({ BaseWindow }, id) => BaseWindow.fromId(id)!.setSize(420, 520), id);
     await page.waitForFunction(() => window.innerWidth <= 420 && window.innerHeight <= 520);
     assert.equal(await contentsInsideRim(), true, 'the content clears the rim in a compact window');
+    assert.equal(await appFrame.evaluate(el => getComputedStyle(el).borderTopLeftRadius), '32px 46px');
     await app.evaluate(({ BaseWindow }, { id, size }) => BaseWindow.fromId(id)!.setSize(size[0], size[1]), { id, size });
     await page.waitForFunction(width => window.innerWidth >= width, size[0]);
   }
   console.log('ok: rim at the window edge, content inside the curve');
 
+  const sweep = () => appFrame.evaluate(el => {
+    const frame = el as HTMLElement;
+    const savedState = frame.dataset.windowState!;
+    const radius = () => parseFloat(getComputedStyle(frame).borderTopLeftRadius);
+    const move = (state: string) => {
+      const start = radius();
+      frame.dataset.windowState = state;
+      radius();
+      const transition = frame.parentElement!.getAnimations().find(animation =>
+        'transitionProperty' in animation && animation.transitionProperty === '--portal_roundness');
+      let middle = null;
+      if (transition) {
+        transition.pause();
+        transition.currentTime = Number(transition.effect!.getTiming().duration) / 2;
+        middle = radius();
+        transition.finish();
+      }
+      return { start, middle, end: radius() };
+    };
+    try {
+      return [move('snapped'), move('normal')];
+    } finally {
+      frame.dataset.windowState = savedState;
+    }
+  });
+  const [dock, undock] = await sweep();
+  assert.ok(dock.middle !== null && dock.start > dock.middle && dock.middle > dock.end);
+  assert.ok(undock.middle !== null && undock.start < undock.middle && undock.middle < undock.end);
+  assert.equal(dock.end, 0);
+  assert.equal(undock.end, dock.start);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const staticSnap = await appFrame.evaluate(async el => {
+    const frame = el as HTMLElement;
+    const savedState = frame.dataset.windowState!;
+    const radius = () => parseFloat(getComputedStyle(frame).borderTopLeftRadius);
+    const paint = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    try {
+      await paint();
+      frame.dataset.windowState = 'snapped';
+      await paint();
+      const square = radius();
+      const animated = frame.parentElement!.getAnimations().some(animation =>
+        'transitionProperty' in animation && animation.transitionProperty === '--portal_roundness');
+      frame.dataset.windowState = 'normal';
+      await paint();
+      return { square, animated, rounded: radius() };
+    } finally {
+      frame.dataset.windowState = savedState;
+    }
+  });
+  assert.deepEqual(staticSnap, { square: 0, animated: false, rounded: dock.start });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  console.log('ok: eased corners in both directions, reduced motion respected');
+
   // Maximized and fullscreen, the rim runs straight into the screen corners
   const corner = () => appFrame.evaluate(el => [el.dataset.windowState, getComputedStyle(el).borderTopLeftRadius,
     el.getBoundingClientRect().left, innerWidth - el.getBoundingClientRect().right]);
-  const state = (s: string) => page.waitForFunction(s => document.querySelector<HTMLElement>('.app-frame')?.dataset.windowState === s, s);
+  const state = (s: string) => page.waitForFunction(s => {
+    const frame = document.querySelector<HTMLElement>('.app-frame');
+    return frame?.dataset.windowState === s && !frame.parentElement!.getAnimations().some(animation =>
+      'transitionProperty' in animation && animation.transitionProperty === '--portal_roundness');
+  }, s);
   await caption.getByRole('button', { name: 'Maximize window' }).click();
   await state('maximized');
   assert.deepEqual(await corner(), ['maximized', '0px', 0, 0], 'maximized, the rim meets the screen corners');
@@ -162,6 +229,54 @@ try {
   await page.evaluate(() => document.exitFullscreen());
   await waitFor(async () => !(await frame()).fullscreen);
   console.log('ok: square corners when maximized or fullscreen');
+
+  if (process.env.MUMH5_WL_SANDBOX) {
+    await state('normal');
+    const setGeometry = async (title: string, x: number, y: number, width: number, height: number) => {
+      const script = path.resolve(import.meta.dirname, '../tools/wayland/kgeom.sh');
+      const run = promisify(execFile);
+      const options = { env: { ...process.env, KCAPTION: title } };
+      const bounds = [x, y, width, height].map(String);
+      await run(script, bounds, options);
+      const { stdout } = await run(script, [], options);
+      assert.deepEqual(stdout.trim().split(' ').slice(0, 4), bounds);
+    };
+    const buttonOffsets = () => appFrame.evaluate(el => {
+      const frame = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll('.window-caption button'), button => {
+        const bounds = button.getBoundingClientRect();
+        return [frame.right - bounds.right, bounds.top - frame.top];
+      });
+    });
+    const neighbour = 'Portal snap test';
+    const neighbourId = await app.evaluate(async ({ BrowserWindow }, { title, frame }) => {
+      const window = new BrowserWindow({ title, frame });
+      await window.loadURL('about:blank');
+      return window.id;
+    }, { title: neighbour, frame: !wayland });
+    try {
+      await setGeometry('mumh5', 80, 80, 560, 600);
+      await setGeometry(neighbour, 656, 120, 440, 520);
+      await state('normal');
+      assert.notEqual((await corner())[1], '0px', 'a gap leaves the corners rounded');
+      const roundedOffsets = await buttonOffsets();
+      assert.equal(roundedOffsets.length, 3);
+      await setGeometry(neighbour, 640, 120, 440, 520);
+      await state('snapped');
+      assert.deepEqual(await appFrame.evaluate(el => {
+        const { borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius } = getComputedStyle(el);
+        return [borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius];
+      }), ['0px', '0px', '0px', '0px'], 'all four corners are square when windows share an edge');
+      assert.deepEqual(await buttonOffsets(), roundedOffsets, 'snapping preserves the caption button positions');
+      await setGeometry(neighbour, 656, 120, 440, 520);
+      await state('normal');
+      assert.notEqual((await corner())[1], '0px', 'moving the neighbour away restores the curves');
+      assert.deepEqual(await buttonOffsets(), roundedOffsets, 'undocking preserves the caption button positions');
+    } finally {
+      await app.evaluate(({ BaseWindow }, id) => BaseWindow.fromId(id)?.destroy(), neighbourId);
+    }
+    console.log(`ok: square corners while touching another window on ${wayland ? 'KWin Wayland' : 'X11'}`);
+  }
 
   // Removing the plugin brings the system frame back
   settings = await openSettings();

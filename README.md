@@ -5,8 +5,9 @@ Two color schemes, **Portal** (light) and **Portal dark**, in one theme plugin f
 pictures and videos open in small portals, and the panels, tabs and bars follow its curves.
 
 In the desktop app the plugin replaces the system window frame: the rim is the window's edge, the
-corners outside it are clear, and the window buttons sit inside the rim. Maximized or in fullscreen
-the rim runs straight into the screen's corners. App windows opened while Portal is active (Settings,
+corners outside it are clear, and the window buttons sit inside the rim. The rim has square corners
+when maximized, fullscreen or snapped. On X11 and KDE Plasma 6 Wayland it squares off next to a
+touching window and rounds again when floating freely. KWin tiles also get square corners. App windows opened while Portal is active (Settings,
 theme creator, roles, stream) get the same frame. In the browser the colors and effects apply, the
 window keeps the browser's frame.
 

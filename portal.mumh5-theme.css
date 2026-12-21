@@ -93,8 +93,8 @@
 :scope[data-theme^="plugin:portal:"] {
   --portal-margin: clamp(4px, 1.7vmin, 18px);
   --portal-rim-width: clamp(2px, 0.5vmin, 5px);
-  --portal-radius-x: clamp(14px, 5.2vmin, 54px);
-  --portal-radius-y: clamp(22px, 10.4vmin, 90px);
+  --portal-rounded-x: clamp(16px, 5.8vmin, 60px);
+  --portal-rounded-y: clamp(24px, 11.4vmin, 100px);
   --portal-pane-curve: clamp(10px, 2.5vmin, 24px);
   --portal-inset-x: clamp(12px, 4.5vmin, 42px);
   --portal-inset-y: clamp(12px, 3.6vmin, 32px);
@@ -114,6 +114,8 @@
 }
 
 :scope[data-theme^="plugin:portal:"] #app {
+  --portal-radius-x: calc(var(--portal-rounded-x) * var(--portal_roundness, 1));
+  --portal-radius-y: calc(var(--portal-rounded-y) * var(--portal_roundness, 1));
   --portal-curve: var(--portal-radius-x) / var(--portal-radius-y);
   --portal-inner-curve: max(0px, calc(var(--portal-radius-x) - var(--portal-rim-width))) /
     max(0px, calc(var(--portal-radius-y) - var(--portal-rim-width)));
@@ -124,8 +126,8 @@
   /* The straight parts of the visible rim coincide with the native resize edges. */
   --portal-margin: 0px;
   --portal-rim-width: clamp(4px, 0.65vmin, 6px);
-  --portal-radius-x: clamp(22px, 10.5vmin, 96px);
-  --portal-radius-y: clamp(32px, 13vmin, 116px);
+  --portal-rounded-x: clamp(26px, 11.8vmin, 108px);
+  --portal-rounded-y: clamp(38px, 14.4vmin, 128px);
 }
 
 /* The caption and app share one background inside the rim. */
@@ -206,7 +208,8 @@
   gap: 3px;
   min-height: 34px;
   margin-block-start: 4px;
-  padding-inline: max(var(--portal-inset-x), calc(var(--portal-radius-x) * 0.72));
+  /* Keep the same clearance for the caption when the window squares off. */
+  padding-inline: max(var(--portal-inset-x), calc(var(--portal-rounded-x) * 0.72));
   background: transparent;
 }
 
@@ -401,11 +404,16 @@
 /* The rim's colors go round the window, and the tint inside turns with them. Two layers on one
    clock: animating the frame's own background would repaint the whole window with its grid. */
 @property --portal_rim { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --portal_roundness { syntax: '<number>'; inherits: false; initial-value: 1; }
 @keyframes portal_rim-spin { to { --portal_rim: 360deg; } }
 
 @media (prefers-reduced-motion: no-preference) {
   :scope[data-theme^="plugin:portal:"] .app-frame::after { animation: portal_rim-glow 5s ease-in-out infinite; }
-  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame) { position: relative; }
+  :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame) {
+    position: relative;
+    /* The rim, tint and overlay clips follow the same animated radius. */
+    transition: --portal_roundness 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
   :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame)::before {
     content: '';
     position: absolute;
@@ -427,15 +435,15 @@
   :scope[data-theme^="plugin:portal:"] {
     --portal-margin: 4px;
     --portal-rim-width: 2px;
-    --portal-radius-x: 16px;
-    --portal-radius-y: 24px;
+    --portal-rounded-x: 18px;
+    --portal-rounded-y: 28px;
     --portal-pane-curve: 11px;
     --portal-inset-x: 12px;
     --portal-inset-y: 10px;
   }
   :scope[data-theme^="plugin:portal:"] #app:has(> .app-frame[data-window-frame="transparent"]) {
-    --portal-radius-x: 26px;
-    --portal-radius-y: 38px;
+    --portal-rounded-x: 32px;
+    --portal-rounded-y: 46px;
   }
 }
 
@@ -594,10 +602,9 @@
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { width: 12px; height: 16px; background: transparent; border: 2px solid var(--portal-blue); border-radius: 50% !important; }
 :scope[data-theme-preview^="plugin:portal:"] .m-chat i.short { border-color: var(--portal-orange); }
 
-/* Maximized or fullscreen, the screen's edges are the window's: the rim runs straight into its corners.
+/* At a snapped, maximized or fullscreen window's edges, the rim runs straight into its corners.
    Last, so it wins over the compact sizes above. */
-:scope[data-theme^="plugin:portal:"] #app:has(> .app-frame:is([data-window-state="maximized"], [data-window-state="fullscreen"])) {
+:scope[data-theme^="plugin:portal:"] #app:has(> .app-frame:is([data-window-state="snapped"], [data-window-state="maximized"], [data-window-state="fullscreen"])) {
   --portal-margin: 0px;
-  --portal-radius-x: 0px;
-  --portal-radius-y: 0px;
+  --portal_roundness: 0;
 }
