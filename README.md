@@ -12,7 +12,10 @@ window keeps the browser's frame.
 
 ## Install
 
-1. Download `portal.mumh5-theme.css`.
+1. Run `npm run build` (no dependencies). It checks `portal.mumh5-theme.css` by the importer's rules
+   (manifest, size, allowed CSS functions and at-rules, name prefixes) and writes the file to import
+   to `dist/portal.mumh5-theme.css`. The CSS is not changed, so the file in the project root imports
+   the same way.
 2. In mumh5 open **Settings → Appearance → Color scheme → Theme plugins → Import plugin** and choose
    the file.
 3. Pick **Portal** or **Portal dark** in the color scheme list.
@@ -29,6 +32,7 @@ The tests run against a mumh5 checkout, `../mumh5` by default or `MUMH5_DIR`. Bu
 (`npm ci && npm run build`); this project has no dependencies of its own.
 
 ```bash
+npm run build             # check by the importer's rules, then dist/portal.mumh5-theme.css
 npm test                  # contrast of both variants, by mumh5's rules
 npm run test:e2e          # in the built desktop app: frame, rim, popups, media, square corners when maximized
 ```

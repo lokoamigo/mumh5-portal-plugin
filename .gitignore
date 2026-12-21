@@ -1,2 +1,3 @@
 tools/wayland/eiptr
 node_modules/
+dist/

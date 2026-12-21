@@ -578,6 +578,12 @@
   :scope[data-theme^="plugin:portal:"] .avatar:not(.orb):hover::after { animation-duration: 1.1s; }
 }
 
+/* In the profile card the picture's square frame goes, so the banner shows right up to the portal */
+:scope[data-theme^="plugin:portal:"] .card .top > .pic:has(> .avatar) {
+  background: transparent;
+  border-color: transparent;
+}
+
 .mini:scope[data-theme-preview^="plugin:portal:"] {
   border: 2px solid transparent;
   border-radius: 14px / 20px !important;

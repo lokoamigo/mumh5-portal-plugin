@@ -5,6 +5,7 @@
   "description": "Portal and Portal dark: a theme plugin for mumh5 that frames the whole app in a glowing portal",
   "type": "module",
   "scripts": {
+    "build": "node scripts/build.mjs",
     "test": "node --test test/contrast.test.ts",
     "test:e2e": "node test/portal.e2e.ts",
     "test:e2e:wayland": "MUMH5_E2E_WAYLAND=1 tools/wayland/wl.sh node test/portal.e2e.ts",
