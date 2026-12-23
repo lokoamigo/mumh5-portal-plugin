@@ -25,10 +25,12 @@ Importing a newer file replaces the plugin; your selection and any colors you ch
 creator stay. Delete it in the same place.
 
 Needs a mumh5 build with the theme plugin API: `desktopFrame`, `transparentBackground`, and
-`data-window-frame` and `data-window-state` on `.app-frame`. Until it is merged, that is the
-[`theme-plugin-api`](https://github.com/licentiapoetica/mumh5/tree/theme-plugin-api) branch
-([pull request #178](https://github.com/licentiapoetica/mumh5/pull/178)); the format is described in
-its [`docs/theme-plugins.md`](https://github.com/licentiapoetica/mumh5/blob/theme-plugin-api/docs/theme-plugins.md).
+`data-window-frame` and `data-window-state` on `.app-frame`. It is in `main` since
+[pull request #178](https://github.com/licentiapoetica/mumh5/pull/178); the format is described in
+[`docs/theme-plugins.md`](https://github.com/licentiapoetica/mumh5/blob/main/docs/theme-plugins.md).
+
+The rules for the media player of a channel (`.channel-player`, `.youtube`) need a mumh5 build that has
+it ([pull request #196](https://github.com/licentiapoetica/mumh5/pull/196)); without it they do nothing.
 
 ## Tests
 
