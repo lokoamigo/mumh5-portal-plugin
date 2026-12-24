@@ -450,7 +450,7 @@
 }
 
 /* Pictures (chat images, files, media links, link previews) open in orange portals, videos (the player's
-   picture, YouTube) in blue ones, and the other color circulates around the rim. --pc is a portal's
+   picture, player add-ons) in blue ones, and the other color circulates around the rim. --pc is a portal's
    color, --pc2 the other one, --pr its bright rim. Fullscreen stays square,
    and zero-sized marker images stay as they are. */
 :scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img) {
@@ -548,7 +548,7 @@
 
 /* The channel's media player above the chat: controls on a glass panel, the picture in a wide blue
    portal. Only its ends are curved, so a film keeps its corners where there is room beside it.
-   YouTube's player is no child of the picture's place but lies exactly over it, with the same rim. */
+   A player add-on is no child of the picture's place but lies exactly over it, with the same rim. */
 :scope[data-theme^="plugin:portal:"] .channel-player {
   border-bottom-color: var(--portal-divider);
   border-radius: var(--portal-pane-curve) !important;
@@ -562,7 +562,7 @@
 :scope[data-theme^="plugin:portal:"] .channel-player .skip, :scope[data-theme^="plugin:portal:"] .sidebar button.line { border-radius: 999px !important; }
 :scope[data-theme^="plugin:portal:"] .channel-player input[type="range"] { accent-color: var(--portal-blue); }
 :scope[data-theme^="plugin:portal:"] .channel-player .all input[type="range"] { accent-color: var(--portal-orange); }
-:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, .youtube:not(:fullscreen)) {
+:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, section.addon:not(:fullscreen)) {
   --pc: var(--portal-blue);
   --pc2: var(--portal-orange);
   --pr: var(--portal-blue-rim);
@@ -576,16 +576,16 @@
   box-shadow: 0 0 14px 2px color-mix(in srgb, var(--pc) 70%, transparent);
   background-color: #000;
 }
-/* YouTube puts its name and the title into the corners, and small it has a title bar: a flatter curve */
-:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic:not(:has(*)), .youtube:not(:fullscreen)) { border-radius: calc(var(--portal-pane-curve) * 1.5) !important; }
-:scope[data-theme^="plugin:portal:"] .youtube.docked { outline: 0; }
+/* An add-on may use the corners of its picture, and small it has a title bar: a flatter curve */
+:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic:not(:has(*)), section.addon:not(:fullscreen)) { border-radius: calc(var(--portal-pane-curve) * 1.5) !important; }
+:scope[data-theme^="plugin:portal:"] section.addon.docked { outline: 0; }
 /* The zoom button moves out of the curve */
 :scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen) > .pic :is(.zoom, .zoom-btn) { right: 18%; }
 @media (prefers-reduced-motion: no-preference) {
-  :scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, .youtube:not(:fullscreen)) {
+  :scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, section.addon:not(:fullscreen)) {
     animation: portal_orbit 2.6s linear infinite, portal_circulate 2.6s linear infinite;
   }
-  /* Not the empty place under YouTube's player: that follows its size and would shrink with it */
+  /* Not the empty place under the player of an add-on: that follows its size and would shrink with it */
   :scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen) > .pic:has(*) {
     animation: portal_open 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both, portal_orbit 2.6s linear 520ms infinite, portal_circulate 2.6s linear 520ms infinite;
   }

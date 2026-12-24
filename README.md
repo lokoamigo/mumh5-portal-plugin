@@ -29,7 +29,7 @@ Needs a mumh5 build with the theme plugin API: `desktopFrame`, `transparentBackg
 [pull request #178](https://github.com/licentiapoetica/mumh5/pull/178); the format is described in
 [`docs/theme-plugins.md`](https://github.com/licentiapoetica/mumh5/blob/main/docs/theme-plugins.md).
 
-The rules for the media player of a channel (`.channel-player`, `.youtube`) need a mumh5 build that has
+The rules for the media player of a channel (`.channel-player`, `section.addon`) need a mumh5 build that has
 it ([pull request #196](https://github.com/licentiapoetica/mumh5/pull/196)); without it they do nothing.
 
 ## Tests
