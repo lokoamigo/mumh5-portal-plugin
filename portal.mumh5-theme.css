@@ -450,7 +450,7 @@
 }
 
 /* Pictures (chat images, files, media links, link previews) open in orange portals, videos (the player's
-   picture, YouTube) in blue ones, and the other color circulates around the rim. --pc is a portal's
+   picture, player add-ons) in blue ones, and the other color circulates around the rim. --pc is a portal's
    color, --pc2 the other one, --pr its bright rim. Fullscreen stays square,
    and zero-sized marker images stay as they are. */
 :scope[data-theme^="plugin:portal:"] :is(.html img:not([width="0"]), .media-body img, .thumb img) {
@@ -543,6 +543,58 @@
     -webkit-mask: radial-gradient(closest-side, transparent 88%, #000 96%, transparent 100%);
     mask: radial-gradient(closest-side, transparent 88%, #000 96%, transparent 100%);
     animation: portal_spin 2.6s linear infinite;
+  }
+}
+
+/* The channel's media player above the chat: controls on a glass panel, the picture in a wide blue
+   portal. Only its ends are curved, so a film keeps its corners where there is room beside it.
+   A player add-on is no child of the picture's place but lies exactly over it, with the same rim. */
+:scope[data-theme^="plugin:portal:"] .channel-player {
+  border-bottom-color: var(--portal-divider);
+  border-radius: var(--portal-pane-curve) !important;
+  background: var(--portal-panel-light), color-mix(in srgb, var(--bg-1) 58%, transparent);
+  box-shadow: inset 0 0 0 1px var(--portal-divider);
+}
+:scope[data-theme^="plugin:portal:"] .channel-player .media-stage { padding: 8px 10px 6px; background: transparent; }
+:scope[data-theme^="plugin:portal:"] .channel-player .media-stage:fullscreen { padding: 0; background: #000; }
+:scope[data-theme^="plugin:portal:"] .channel-player :is(.top img, .noart, .btn) { border-radius: max(7px, calc(var(--portal-pane-curve) / 2)) !important; }
+:scope[data-theme^="plugin:portal:"] .channel-player .icon-btn { border-radius: 50% !important; }
+:scope[data-theme^="plugin:portal:"] .channel-player .skip, :scope[data-theme^="plugin:portal:"] .sidebar button.line { border-radius: 999px !important; }
+:scope[data-theme^="plugin:portal:"] .channel-player input[type="range"] { accent-color: var(--portal-blue); }
+:scope[data-theme^="plugin:portal:"] .channel-player .all input[type="range"] { accent-color: var(--portal-orange); }
+:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, section.addon:not(:fullscreen)) {
+  --pc: var(--portal-blue);
+  --pc2: var(--portal-orange);
+  --pr: var(--portal-blue-rim);
+  --pm: color-mix(in srgb, var(--pc), var(--pc2));
+  overflow: hidden;
+  border: 3px solid;
+  border-color: var(--pc) var(--pm) var(--pc2) var(--pm);
+  border-radius: 18% / 50% !important;
+  outline: 2px solid var(--pr);
+  outline-offset: -5px;
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--pc) 70%, transparent);
+  background-color: #000;
+}
+/* An add-on's player keeps its whole size, since YouTube's needs at least 200 pixels, and nothing lies
+   over it: the rim goes around it instead of into it, the room for that comes from the controls'
+   panel, and the corners are nearly square because players put buttons there. */
+:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic:not(:has(*)), section.addon:not(:fullscreen)) { border-radius: 12px !important; outline-offset: -3px; }
+:scope[data-theme^="plugin:portal:"] section.addon:not(:fullscreen) { box-sizing: content-box; }
+:scope[data-theme^="plugin:portal:"] section.addon:not(:fullscreen, .docked) { margin: -3px; }
+/* Inside the rim of the window and clear of the message box */
+:scope[data-theme^="plugin:portal:"] section.addon.docked { right: 56px; bottom: 116px; max-width: calc(100vw - 112px); }
+:scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen):has(> .pic:empty) { padding-block: 0; }
+:scope[data-theme^="plugin:portal:"] .media-stage:has(> .pic:empty) + .bar { padding-top: 16px; }
+/* The zoom button moves out of the curve */
+:scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen) > .pic :is(.zoom, .zoom-btn) { right: 18%; }
+@media (prefers-reduced-motion: no-preference) {
+  :scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic, section.addon:not(:fullscreen)) {
+    animation: portal_orbit 2.6s linear infinite, portal_circulate 2.6s linear infinite;
+  }
+  /* Not the empty place under the player of an add-on: that follows its size and would shrink with it */
+  :scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen) > .pic:has(*) {
+    animation: portal_open 520ms cubic-bezier(0.2, 0.9, 0.3, 1) both, portal_orbit 2.6s linear 520ms infinite, portal_circulate 2.6s linear 520ms infinite;
   }
 }
 

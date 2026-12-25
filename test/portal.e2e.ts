@@ -93,6 +93,30 @@ try {
   assert.deepEqual(await mediaStyle(), { borderRadius: '50%', animationName: 'none' });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   console.log('ok: media portals, reduced motion respected');
+
+  // The channel's media player: a wide portal for the picture, and none opens in the empty place under an add-on's
+  // player
+  const player = () => appFrame.evaluate(el => {
+    const section = document.createElement('section');
+    section.className = 'channel-player';
+    section.innerHTML = '<div class="media-stage"><div class="pic"><video></video></div></div><div class="media-stage"><div class="pic"></div></div>';
+    const addon = document.createElement('section');
+    addon.className = 'addon';
+    addon.style.cssText = 'position: fixed; width: 300px; height: 200px';
+    el.append(section);
+    el.parentElement!.append(addon);
+    const [film, place] = [...section.querySelectorAll('.pic')].map(pic => getComputedStyle(pic));
+    const over = getComputedStyle(addon);
+    const found = { film: [film!.borderRadius, film!.animationName], place: place!.animationName, same: place!.borderRadius === over.borderRadius, rim: over.borderTopWidth, room: [addon.clientWidth, addon.clientHeight], stage: getComputedStyle(section.querySelectorAll('.media-stage')[1]!).paddingBlock };
+    section.remove();
+    addon.remove();
+    return found;
+  });
+  assert.deepEqual(await player(), { film: ['18% / 50%', 'portal_open, portal_orbit, portal_circulate'], place: 'portal_orbit, portal_circulate', same: true, rim: '3px', room: [300, 200], stage: '0px' });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.deepEqual((await player()).film, ['18% / 50%', 'none']);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  console.log('ok: the media player of a channel');
   await settings.getByRole('button', { name: 'Done', exact: true }).click();
 
   // Popups get the frame and their own controls
