@@ -576,9 +576,16 @@
   box-shadow: 0 0 14px 2px color-mix(in srgb, var(--pc) 70%, transparent);
   background-color: #000;
 }
-/* An add-on may use the corners of its picture, and small it has a title bar: a flatter curve */
-:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic:not(:has(*)), section.addon:not(:fullscreen)) { border-radius: calc(var(--portal-pane-curve) * 1.5) !important; }
-:scope[data-theme^="plugin:portal:"] section.addon.docked { outline: 0; }
+/* An add-on's player keeps its whole size, since YouTube's needs at least 200 pixels, and nothing lies
+   over it: the rim goes around it instead of into it, the room for that comes from the controls'
+   panel, and the corners are nearly square because players put buttons there. */
+:scope[data-theme^="plugin:portal:"] :is(.media-stage:not(:fullscreen) > .pic:not(:has(*)), section.addon:not(:fullscreen)) { border-radius: 12px !important; outline-offset: -3px; }
+:scope[data-theme^="plugin:portal:"] section.addon:not(:fullscreen) { box-sizing: content-box; }
+:scope[data-theme^="plugin:portal:"] section.addon:not(:fullscreen, .docked) { margin: -3px; }
+/* Inside the rim of the window and clear of the message box */
+:scope[data-theme^="plugin:portal:"] section.addon.docked { right: 56px; bottom: 116px; max-width: calc(100vw - 112px); }
+:scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen):has(> .pic:empty) { padding-block: 0; }
+:scope[data-theme^="plugin:portal:"] .media-stage:has(> .pic:empty) + .bar { padding-top: 16px; }
 /* The zoom button moves out of the curve */
 :scope[data-theme^="plugin:portal:"] .media-stage:not(:fullscreen) > .pic :is(.zoom, .zoom-btn) { right: 18%; }
 @media (prefers-reduced-motion: no-preference) {
